@@ -59,7 +59,7 @@ public static class TestWebAppClientInstaller
 ```c#
 public class TestWebAppClient
 {
-	public TestWebAppClient(HttpClient client, string baseAddress, TimeSpan timeout)
+	public TestWebAppClient(HttpClient client, ClientSettings settings)
 }
 ```
 

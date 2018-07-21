@@ -96,7 +96,7 @@ services.AddTransient<HttpClient>((provider) =>
 services.InstallClients(config =>
 {
 	//Tells the clients what to use as the base url
-	config.HttpBaseAddress = Configuration.GetConnectionString("MyBackendApp");
+	config.WithBaseAddress(Configuration.GetConnectionString("MyBackendApp"));
 
 	//What if you had a protobuf consuming server?
 	//config.WithProtobufBody();
