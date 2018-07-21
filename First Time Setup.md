@@ -14,7 +14,7 @@ Add AspNetCore.Client.Generator to the clients project
 
 You may also control the generator's output by using the following properties
 
-[TEMP](Add link to property details wiki)
+[Project Properties](https://github.com/Beffyman/AspNetCore.Client/wiki/Project-Properties)
 
 ``` xml
 <PropertyGroup>
