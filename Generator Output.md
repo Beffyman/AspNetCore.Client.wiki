@@ -96,10 +96,11 @@ public interface IValuesClient : ITestWebAppClient
 ```
 
 8. Client implementation
+   - UseInternalClients controls the access modifier of the client implementations, uses public if false 
 
 ```c#
 
-public class ValuesClient : IValuesClient
+internal class ValuesClient : IValuesClient
 {
 	public ValuesClient(TestWebAppClient client, IHttpOverride httpOverride, IHttpSerializer serializer, IRequestModifier modifier)
 }

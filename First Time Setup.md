@@ -22,6 +22,7 @@ You may also control the generator's output by using the following properties
 	<RouteToServiceProjectFolder>../TestWebApp</RouteToServiceProjectFolder>
 	<ClientInterfaceName>TestWebAppClient</ClientInterfaceName>
 	<UseValueTask>true</UseValueTask>
+	<UseInternalClients>true</UseInternalClients>
 	<ClientNamespace>TestWebApp.Clients</ClientNamespace>
 	<AllowedNamespaces>$(AllowedNamespaces);TestWebApp.Contracts*;</AllowedNamespaces>
 	<ExcludedNamespaces></ExcludedNamespaces>

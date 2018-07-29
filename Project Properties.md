@@ -9,6 +9,7 @@ TestWebApp.Clients.csproj
 	<RouteToServiceProjectFolder>../TestWebApp</RouteToServiceProjectFolder>
 	<ClientInterfaceName>TestWebAppClient</ClientInterfaceName>
 	<UseValueTask>true</UseValueTask>
+	<UseInternalClients>true</UseInternalClients>
 	<ClientNamespace>TestWebApp.Clients</ClientNamespace>
 	<AllowedNamespaces>$(AllowedNamespaces);TestWebApp.Contracts*;</AllowedNamespaces>
 	<ExcludedNamespaces></ExcludedNamespaces>
@@ -76,7 +77,16 @@ Task<string> GetAsync(int id,
 	CancellationToken cancellationToken = default(CancellationToken));
 ```
 
+
+
+## UseInternalClients
+
+Generates the client implementations with internal instead of public.  Makes sure people aren't manually instantiating them instead of using DI with the interfaces.
+
+
+
 ## ClientNamespace
+
   - Namespace to be used for the Clients.cs
 
 
