@@ -7,6 +7,25 @@ Listing all of the attributes that the generator will pick up on and affect how 
 These attributes can be placed on either the entire controller or each method.
 Controller attributes will apply to all endpoints under the controller
 
+
+
+### NamespaceSuffixAttribute
+
+- Controls the namespace suffix on the client that is generated
+
+```c#
+[NamespaceSuffix("FancySuffix")]
+
+
+namespace TestWebApp.Clients.FancySuffix
+{
+	public interface ITestClient : ITestWebAppClient
+	public class TestClient : ITestClient
+}
+```
+
+
+
 ### HeaderParameterAttribute
 
 - Adds a parameter into the client method that will be passed into the request as a header
