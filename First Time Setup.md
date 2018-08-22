@@ -21,6 +21,7 @@ You may also control the generator's output by using the following properties
 	<GenerateClients>true</GenerateClients>
 	<RouteToServiceProjectFolder>../TestWebApp</RouteToServiceProjectFolder>
 	<ClientInterfaceName>TestWebAppClient</ClientInterfaceName>
+	<RegisterName>TestWebApp</RegisterName>
 	<UseValueTask>true</UseValueTask>
 	<UseInternalClients>true</UseInternalClients>
 	<ClientNamespace>TestWebApp.Clients</ClientNamespace>

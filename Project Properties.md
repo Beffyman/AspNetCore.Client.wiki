@@ -61,8 +61,18 @@ RouteToServiceProjectFolder would be ../MyService in this case
 		}
 ```
 
+## RegisterName
+
+- Controls the name of the method that will be used to register the clients into your DI framework
+
+```c#
+public static IServiceCollection AddTestWebClients(this IServiceCollection services, Action<ClientConfiguration> configure)
+```
+
+
 
 ## [UseValueTask](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/async/async-return-types#generalized-async-return-types-and-valuetaskt)
+
   - Use ValueTask`<T>` instead of Task`<T>`, only applies to tasks that have a return type.
 
 ``` c#
