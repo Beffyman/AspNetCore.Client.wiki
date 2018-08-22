@@ -8,6 +8,7 @@ TestWebApp.Clients.csproj
 	<GenerateClients>true</GenerateClients>
 	<RouteToServiceProjectFolder>../TestWebApp</RouteToServiceProjectFolder>
 	<ClientInterfaceName>TestWebAppClient</ClientInterfaceName>
+	<RegisterName>TestWebApp</RegisterName>
 	<UseValueTask>true</UseValueTask>
 	<UseInternalClients>true</UseInternalClients>
 	<ClientNamespace>TestWebApp.Clients</ClientNamespace>
