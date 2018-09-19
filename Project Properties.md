@@ -12,6 +12,7 @@ TestWebApp.Clients.csproj
 	<UseValueTask>true</UseValueTask>
 	<UseInternalClients>true</UseInternalClients>
 	<ClientNamespace>TestWebApp.Clients</ClientNamespace>
+	<HubNamespace>TestWebApp.Hubs</HubNamespace>
 	<AllowedNamespaces>$(AllowedNamespaces);TestWebApp.Contracts*;</AllowedNamespaces>
 	<ExcludedNamespaces></ExcludedNamespaces>
 </PropertyGroup>
@@ -39,27 +40,24 @@ RouteToServiceProjectFolder would be ../MyService in this case
   - Not important unless you are using the interface for reflection
 
 ``` c#
-	public class TestWebAppClient
-
 	public interface ITestWebAppClient : IClient
-
 
 	public interface IValuesClient : ITestWebAppClient
 
 	public class ValuesClient : IValuesClient
 	{
-		public readonly TestWebAppClient Client;
-		public readonly IHttpOverride HttpOverride;
-		public readonly IHttpSerializer Serializer;
-		public readonly IRequestModifier Modifier;
-
-		public ValuesClient(TestWebAppClient client, IHttpOverride httpOverride, IHttpSerializer serializer, IRequestModifier modifier)
+		protected readonly ITestWebAppClientWrapper Client;
+		protected readonly IHttpOverride HttpOverride;
+		protected readonly IHttpSerializer Serializer;
+		protected readonly IHttpRequestModifier Modifier;
+		public ValuesClient(ITestWebAppClientWrapper param_client, Func<ITestWebAppClient, IHttpOverride> param_httpoverride, Func<ITestWebAppClient, IHttpSerializer> param_serializer, Func<ITestWebAppClient, IHttpRequestModifier> param_modifier)
 		{
-			Client = client;
-			HttpOverride = httpOverride;
-			Serializer = serializer;
-			Modifier = modifier;
+			Client = param_client;
+			HttpOverride = param_httpoverride(this);
+			Serializer = param_serializer(this);
+			Modifier = param_modifier(this);
 		}
+	}
 ```
 
 ## RegisterName
@@ -72,20 +70,24 @@ public static IServiceCollection AddTestWebClients(this IServiceCollection servi
 
 
 
+
+## RegisterName
+
+- Name used for the generated IServiceCollection extension method
+  - Add[TestWeb]Clients, where TestWeb is RegisterName
+
+
+
 ## [UseValueTask](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/async/async-return-types#generalized-async-return-types-and-valuetaskt)
 
   - Use ValueTask`<T>` instead of Task`<T>`, only applies to tasks that have a return type.
 
 ``` c#
-ValueTask<string> GetAsync(int id,
-	Action<HttpResponseMessage> ResponseCallback = null, 
-	CancellationToken cancellationToken = default(CancellationToken));
+ValueTask<string> GetAsync(...);
 ```
 vs 
 ``` c#
-Task<string> GetAsync(int id,
-	Action<HttpResponseMessage> ResponseCallback = null, 
-	CancellationToken cancellationToken = default(CancellationToken));
+Task<string> GetAsync(...);
 ```
 
 
@@ -98,7 +100,13 @@ Generates the client implementations with internal instead of public.  Makes sur
 
 ## ClientNamespace
 
-  - Namespace to be used for the Clients.cs
+- Namespace to be used for the generated API Controller clients inside Clients.cs
+
+
+## HubNamespace
+
+- Namespace to be used for the generated SignalR Hubs inside Clients.cs
+
 
 
 ## AllowedNamespaces

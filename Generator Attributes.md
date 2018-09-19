@@ -28,6 +28,7 @@ namespace TestWebApp.Clients.FancySuffix
 
 ### HeaderParameterAttribute
 
+- Only impacts generation when on an HTTP controller
 - Adds a parameter into the client method that will be passed into the request as a header
 
 ``` c#
@@ -43,15 +44,21 @@ IEnumerable<string> Get(int ControllerHeader = 0,
 
 ### IncludeHeaderAttribute
 
+- Only impacts generation when on an HTTP controller
 - Includes a constant header into the requests
 
 ```c#
 [IncludeHeader("Test", "EXTRA")]
 ```
 
-### NoClientAttribute
+### NotGeneratedAttribute
 
-- Ignores the endpoint during generation
+- Ignores the endpoint/hub/controller during generation
+
+### ProducesMessageAttribute
+
+- Only impacts generation when on an SignalR Hub
+- Indicates that the endpoint sends out the message, along with what types are passed in. Allowing for a custom On HubConnection call to be generated
 
 ---
 
@@ -86,6 +93,7 @@ Supported styles
 
 ### RouteAttribute
 
+- Used for SignalR hubs to indicate what route they are registered with from a generation standpoint, does not automatically do this for you in AspNet.Core, without reflection.
 - Determines what route to be used for the request
 
 ```c#

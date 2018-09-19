@@ -43,13 +43,13 @@ using System.Threading.Tasks;
 namespace TestWebApp.Clients
 ```
 
-4. Installer class, the name is controlled by `ClientInterfaceName`
+4. Installer class, the name is controlled by `ClientInterfaceName`and IServiceCollection extension is controlled by `RegisterName`
 
 ```c#
 
 public static class TestWebAppClientInstaller
 {
-	public static IServiceCollection InstallClients(this IServiceCollection services, Action<ClientConfiguration> configure)
+	public static IServiceCollection AddTestWebClients(this IServiceCollection services, Action<ClientConfiguration> configure)
 }
 
 ```
@@ -57,7 +57,7 @@ public static class TestWebAppClientInstaller
 5. Flurl client wrapper, name controlled by `ClientInterfaceName`. This class is injected into every client
 
 ```c#
-public class TestWebAppClient
+public class TestWebAppClientWrapper : ITestWebAppClientWrapper
 {
 	public TestWebAppClient(HttpClient client, ClientSettings settings)
 }
@@ -79,19 +79,10 @@ public interface ITestWebAppClient : IClient
 ```c#
 public interface IValuesClient : ITestWebAppClient
 {
-		
-	IEnumerable<string> Get(Action<HttpResponseMessage> ResponseCallback = null, 
-		CancellationToken cancellationToken = default(CancellationToken));
-
-		
-	HttpResponseMessage GetRaw(CancellationToken cancellationToken = default(CancellationToken));
-
-		
-	ValueTask<IEnumerable<string>> GetAsync(Action<HttpResponseMessage> ResponseCallback = null, 
-		CancellationToken cancellationToken = default(CancellationToken));
-
-		
-	ValueTask<HttpResponseMessage> GetRawAsync(CancellationToken cancellationToken = default(CancellationToken));
+	IEnumerable<string> Get(...);
+	HttpResponseMessage GetRaw(...);
+	ValueTask<IEnumerable<string>> GetAsync(...);		
+	ValueTask<HttpResponseMessage> GetRawAsync(...);
 }
 ```
 
@@ -102,7 +93,7 @@ public interface IValuesClient : ITestWebAppClient
 
 internal class ValuesClient : IValuesClient
 {
-	public ValuesClient(TestWebAppClient client, IHttpOverride httpOverride, IHttpSerializer serializer, IRequestModifier modifier)
+	public ValuesClient(ITestWebAppClientWrapper param_client, Func<ITestWebAppClient, IHttpOverride> param_httpoverride, Func<ITestWebAppClient, IHttpSerializer> param_serializer, Func<ITestWebAppClient, IHttpRequestModifier> param_modifier)
 }
 
 
@@ -116,42 +107,46 @@ internal class ValuesClient : IValuesClient
 
 ```c#
 
-public IEnumerable<string> Get(	Action<HttpResponseMessage> ResponseCallback = null, 
-			CancellationToken cancellationToken = default(CancellationToken))
+public IEnumerable<string> Get(Action<HttpResponseMessage> ResponseCallback = null, Action<FlurlHttpException> ExceptionCallback = null, IDictionary<String, Object> headers = null, IEnumerable<Cookie> cookies = null, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 {
-
-			
 	var controller = "Values";
+    string url = $@"api/{controller}/";
+    HttpResponseMessage response = null;
+    response = HttpOverride.GetResponseAsync(HttpMethod.Get, url, null, cancellationToken).ConfigureAwait(false).GetAwaiter().GetResult();
+    if (response == null)
+    {
+        try
+        {
+            response = Client.ClientWrapper.Request(url).WithRequestModifiers(Modifier).WithCookies(cookies).WithHeaders(headers).WithTimeout(timeout ?? Client.Timeout).AllowAnyHttpStatus().GetAsync(cancellationToken).ConfigureAwait(false).GetAwaiter().GetResult();
+        }
+        catch (FlurlHttpException fhex)
+        {
+            if (ExceptionCallback != null && ExceptionCallback.Method.IsDefined(typeof(AsyncStateMachineAttribute), true))
+            {
+                throw new NotSupportedException("Async void action delegates for ExceptionCallback are not supported.As they will run out of the scope of this call.");
+            }
 
+            ExceptionCallback?.Invoke(fhex);
+            return default(IEnumerable<string>);
+        }
 
-	string url = $@"api/{controller}";
-	HttpResponseMessage response = null;
-	response = HttpOverride.GetResponseAsync(HttpMethod.Get, url, null, cancellationToken).ConfigureAwait(false).GetAwaiter().GetResult();
-	if(response == null)
-	{
-		response = Client.ClientWrapper
-		.Request(url)
-		.WithRequestModifiers(Modifier)
-		.AllowAnyHttpStatus()
-		.WithTimeout(Client.Timeout)
-		.GetAsync(cancellationToken).ConfigureAwait(false).GetAwaiter().GetResult();
-		HttpOverride.OnNonOverridedResponseAsync(HttpMethod.Get, url, null, response, cancellationToken).ConfigureAwait(false).GetAwaiter().GetResult();
-	}
+        HttpOverride.OnNonOverridedResponseAsync(HttpMethod.Get, url, null, response, cancellationToken).ConfigureAwait(false).GetAwaiter().GetResult();
+    }
 
-	if(ResponseCallback != null && ResponseCallback.Method.IsDefined(typeof(AsyncStateMachineAttribute), true))
-	{
-		throw new NotSupportedException("Async void action delegates for ResponseCallback are not supported. As they will run out of the scope of this call.");
-	}
-	ResponseCallback?.Invoke(response);
-			
-	if(response.IsSuccessStatusCode)
-	{
-		return Serializer.Deserialize<IEnumerable<string>>(response.Content).ConfigureAwait(false).GetAwaiter().GetResult();
-	}
-	else
-	{
-		return default(IEnumerable<string>);
-	}
+	if (ResponseCallback != null && ResponseCallback.Method.IsDefined(typeof(AsyncStateMachineAttribute), true))
+    {
+        throw new NotSupportedException("Async void action delegates for ResponseCallback are not supported.As they will run out of the scope of this call.");
+    }
+
+    ResponseCallback?.Invoke(response);
+    if (response.IsSuccessStatusCode)
+    {
+        return Serializer.Deserialize<IEnumerable<string>>(response.Content).ConfigureAwait(false).GetAwaiter().GetResult();
+    }
+    else
+    {
+        return default(IEnumerable<string>);
+    }
 
 }
 

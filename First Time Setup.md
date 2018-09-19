@@ -4,12 +4,12 @@
 Create a .Net Standard library project inside the same solution as your AspNetCore project named like so: [ServerProjectName].Client  (not enforced).
 
 
-Add AspNetCore.Client.Generator to the clients project
+Add AspNetCore.Client.Generator to the clients project, then AspNetCore.Client to your service project.
 
 (version may be different, please use the latest version)
 
 ``` xml
-<PackageReference Include="AspNetCore.Client.Generator" Version="0.5.11" />
+<PackageReference Include="AspNetCore.Client.Generator" Version="0.12.0" />
 ```
 
 You may also control the generator's output by using the following properties
@@ -18,15 +18,16 @@ You may also control the generator's output by using the following properties
 
 ``` xml
 <PropertyGroup>
-	<GenerateClients>true</GenerateClients>
-	<RouteToServiceProjectFolder>../TestWebApp</RouteToServiceProjectFolder>
-	<ClientInterfaceName>TestWebAppClient</ClientInterfaceName>
+    <GenerateClients>true</GenerateClients>
+    <RouteToServiceProjectFolder>../TestWebApp</RouteToServiceProjectFolder>
+    <ClientInterfaceName>TestWebAppClient</ClientInterfaceName>
 	<RegisterName>TestWebApp</RegisterName>
-	<UseValueTask>true</UseValueTask>
-	<UseInternalClients>true</UseInternalClients>
-	<ClientNamespace>TestWebApp.Clients</ClientNamespace>
-	<AllowedNamespaces>$(AllowedNamespaces);TestWebApp.Contracts*;</AllowedNamespaces>
-	<ExcludedNamespaces></ExcludedNamespaces>
+    <UseValueTask>true</UseValueTask>
+    <UseInternalClients>true</UseInternalClients>
+    <ClientNamespace>TestWebApp.Clients</ClientNamespace>
+    <HubNamespace>TestWebApp.Hubs</HubNamespace>
+    <AllowedNamespaces>$(AllowedNamespaces);TestWebApp.Contracts*;</AllowedNamespaces>
+    <ExcludedNamespaces></ExcludedNamespaces>
 </PropertyGroup>
 ```
 
@@ -75,31 +76,26 @@ Once you have made your modifications, you can run the build again to regenerate
 You should have a static method like so inside your Clients.cs
 
 ``` c#
-public static IServiceCollection InstallClients(this IServiceCollection services, Action<ClientConfiguration> configure)
+public static IServiceCollection AddTestWebClients(this IServiceCollection services, Action<ClientConfiguration> configure)
 ```
 
-This is used to register the clients and associated required services into your consuming app's ServiceCollection.
+This is used to register the clients and associated required services into your consuming app's IServiceCollection during the ConfigureServices part of your startup.
 
 The registration will look something like this:
 
 ``` c#
-//Microsoft.Extensions.Http, allows for httpclient pooling, which doesn't fall into the trap of staticly creating clients which can be vulnerable to DNS changes.
-services.AddHttpClient("MyApp");
-
-//Injecting an HttpClient from the pooling handler.
-//You don't need to use the Microsoft.Extensions.Http package, the Clients just expect an HttpClient to be able to be resolved via DI.
-services.AddTransient<HttpClient>((provider) =>
-{
-	var factory = provider.GetService<IHttpClientFactory>();
-	return factory.CreateClient();
-});
-
 //Tell the IServiceCollection to register the required services 
-services.InstallClients(config =>
+services.AddTestWebClients(config =>
 {
 	//Tells the clients what to use as the base url
 	config.WithBaseAddress(Configuration.GetConnectionString("MyBackendApp"));
 
+    //This will not automatically inject an HttpClient for you and assume one is already
+    //config.UseExistingHttpClient()
+    
+    //This will enable the usage of a pooled HttpClient, unless UseExistingHttpClient is used
+    //config.UseHttpClientFactory()
+    
 	//What if you had a protobuf consuming server?
 	//config.WithProtobufBody();
 	//config.UseProtobufSerlaizer();
@@ -114,14 +110,15 @@ Although if you are using Blazor it would look more like this:
 ``` c#
 var serviceProvider = new BrowserServiceProvider(services =>
 {
-	services.InstallClients(config=>
+	services.AddTestBlazorClients(config=>
 	{
-		config.UseBlazorSimpleJsonSerlaizer();
+		config.UseBlazorSimpleJsonSerlaizer()
+            .UseExistingHttpClient();
 	});
 });
 ```
 
-Which is mainly due to Blazor already injecting a HttpClient by default.
+Which is due to Blazor already injecting an HttpClient by default.
 
 
 You should be able to inject your Clients now and use them!
