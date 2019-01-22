@@ -2,7 +2,7 @@
 
 Listing all of the attributes that the generator will pick up on and affect how the clients are generated.
 
-## Attributes from AspNetCore.Client 
+## Attributes from AspNetCore.Server
 
 These attributes can be placed on either the entire controller or each method.
 Controller attributes will apply to all endpoints under the controller
@@ -51,14 +51,40 @@ IEnumerable<string> Get(int ControllerHeader = 0,
 [IncludeHeader("Test", "EXTRA")]
 ```
 
+
+
 ### NotGeneratedAttribute
 
 - Ignores the endpoint/hub/controller during generation
+
+
+
+
+
+### GenerateHubAttribute
+
+- SignalR hub will be generated
+
+
 
 ### ProducesMessageAttribute
 
 - Only impacts generation when on an SignalR Hub
 - Indicates that the endpoint sends out the message, along with what types are passed in. Allowing for a custom On HubConnection call to be generated
+
+
+
+### ExpectedBodyParameterAttribute
+
+- Function will have the type as a parameter for the http type
+
+
+
+### ExpectedQueryParameterAttribute
+
+- Function will have the type as a parameter for the http type and it will be provided by the query string by the name specified
+
+
 
 ---
 

@@ -9,7 +9,7 @@ Add AspNetCore.Client.Generator to the clients project, then AspNetCore.Client t
 (version may be different, please use the latest version)
 
 ``` xml
-<PackageReference Include="AspNetCore.Client.Generator" Version="0.12.0" />
+<PackageReference Include="AspNetCore.Client.Generator" Version="0.15.0" />
 ```
 
 You may also control the generator's output by using the following properties
@@ -24,6 +24,8 @@ You may also control the generator's output by using the following properties
 	<RegisterName>TestWebApp</RegisterName>
     <UseValueTask>true</UseValueTask>
     <UseInternalClients>true</UseInternalClients>
+    <ClientRouteConstraints>true</ClientRouteConstraints>
+	<ErrorOnUnhandledCallback>true</ErrorOnUnhandledCallback>
     <ClientNamespace>TestWebApp.Clients</ClientNamespace>
     <HubNamespace>TestWebApp.Hubs</HubNamespace>
     <AllowedNamespaces>$(AllowedNamespaces);TestWebApp.Contracts*;</AllowedNamespaces>
@@ -49,7 +51,7 @@ This may require you to include projects depending on if you have contract proje
 using TestWebApp.Contracts;
 
 	[HttpGet("[action]/{id:int}")]
-	[ProducesResponseType(typeof(TestWebApp.Contracts.MyFancyDto), (int)HttpStatusCode.OK)]
+	[ProducesResponseType(typeof(TestWebApp.Contracts.MyFancyDto), StatusCodes.Status200OK)]
 	public IActionResult FancyDtoReturn(int id)
 	{
 		return Ok(new TestWebApp.Contracts.MyFancyDto
@@ -99,6 +101,7 @@ services.AddTestWebClients(config =>
 	//What if you had a protobuf consuming server?
 	//config.WithProtobufBody();
 	//config.UseProtobufSerlaizer();
+	//config.UseProtobufDeserlaizer();
 });
 ```
 
@@ -113,6 +116,7 @@ var serviceProvider = new BrowserServiceProvider(services =>
 	services.AddTestBlazorClients(config=>
 	{
 		config.UseBlazorSimpleJsonSerlaizer()
+            .UseBlazorSimpleJsonDeserlaizer()
             .UseExistingHttpClient();
 	});
 });
