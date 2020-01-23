@@ -2,7 +2,7 @@
 
 Listing all of the attributes that the generator will pick up on and affect how the clients are generated.
 
-## Attributes from AspNetCore.Server
+## Attributes from Beffyman.AspNetCore.Server
 
 These attributes can be placed on either the entire controller or each method.
 Controller attributes will apply to all endpoints under the controller
@@ -42,6 +42,8 @@ IEnumerable<string> Get(int ControllerHeader = 0,
 			CancellationToken cancellationToken = default(CancellationToken))
 ```
 
+
+
 ### IncludeHeaderAttribute
 
 - Only impacts generation when on an HTTP controller
@@ -56,8 +58,6 @@ IEnumerable<string> Get(int ControllerHeader = 0,
 ### NotGeneratedAttribute
 
 - Ignores the endpoint/hub/controller during generation
-
-
 
 
 
@@ -117,9 +117,11 @@ Supported styles
 [ProducesResponseType(typeof(string), 304)]
 ```
 
+
+
 ### RouteAttribute
 
-- Used for SignalR hubs to indicate what route they are registered with from a generation standpoint, does not automatically do this for you in AspNet.Core, without reflection.
+- Used for SignalR hubs to indicate what route they are registered with from a generation standpoint, does not automatically do this for you in AspNetCore, without reflection.
 - Determines what route to be used for the request
 
 ```c#
@@ -129,6 +131,8 @@ Supported styles
 public IActionResult Get(int id)
 
 ```
+
+
 
 ### Http Attributes
 
@@ -148,6 +152,7 @@ public IActionResult Get(int id)
 public IActionResult Get(int id)
 
 ```
+
 
 
 ### FromRouteAttribute
@@ -182,16 +187,24 @@ public void Put(int id, [FromBody] string value)
 ```
 
 
+
 ### FromQueryAttribute
 
-Until the following bug is fixed, the FromQuery with no params doesn't work.  https://github.com/aspnet/Mvc/issues/7712
-
-Due to the current bug with ApiController, the truth in the below example doesn't work.
+- Used to specify that a parameter comes from the query parameters section of the route
+- Able to be renamed differently from it's code parameter name
 
 ```c#
 [HttpGet("[action]")]
 public IActionResult EnumerableGet([FromQuery(Name = "customIds")]IEnumerable<int> ids, [FromQuery]IEnumerable<bool> truth)
 ```
+
+
+
+### FromServiceAttribute
+
+- Labels a object on the endpoint to be injected via DependencyInjection
+- These parameters are **ignored** during generation
+
 
 
 ### AuthorizeAttribute

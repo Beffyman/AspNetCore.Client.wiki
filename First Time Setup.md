@@ -1,15 +1,22 @@
 # First Time Setup
-(This guide assumes you already have an AspNetCore WebApi project that you want to generate clients for)
+**(This guide assumes you already have an AspNetCore WebApi project that you want to generate clients for)**
 
 Create a .Net Standard library project inside the same solution as your AspNetCore project named like so: [ServerProjectName].Client  (not enforced).
 
+Add *Beffyman.AspNetCore.Client.Generator* and *Beffyman.AspNetCore.Client* to your new clients project.
 
-Add AspNetCore.Client.Generator to the clients project, then AspNetCore.Client to your service project.
+(Optionally may add *Beffyman.AspNetCore.Server* to the service project for attributes which effect generation)
 
 (version may be different, please use the latest version)
 
 ``` xml
-<PackageReference Include="AspNetCore.Client.Generator" Version="0.15.0" />
+<ItemGroup>
+	<PackageReference Include="Beffyman.AspNetCore.Client" Version="1.0.0" />
+	<PackageReference Include="Beffyman.AspNetCore.Client.Generator" Version="1.0.0">
+		<PrivateAssets>all</PrivateAssets>
+		<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	</PackageReference>
+</ItemGroup>
 ```
 
 You may also control the generator's output by using the following properties
@@ -26,6 +33,9 @@ You may also control the generator's output by using the following properties
     <UseInternalClients>true</UseInternalClients>
     <ClientRouteConstraints>true</ClientRouteConstraints>
 	<ErrorOnUnhandledCallback>true</ErrorOnUnhandledCallback>
+    <MultipleFiles>false</MultipleFiles>
+    <GenerateStaticRoutes>true</GenerateStaticRoutes>
+    <RoutesNamespace>Routes</RoutesNamespace>
     <ClientNamespace>TestWebApp.Clients</ClientNamespace>
     <HubNamespace>TestWebApp.Hubs</HubNamespace>
     <AllowedNamespaces>$(AllowedNamespaces);TestWebApp.Contracts*;</AllowedNamespaces>
@@ -98,7 +108,7 @@ services.AddTestWebClients(config =>
     //This will enable the usage of a pooled HttpClient, unless UseExistingHttpClient is used
     //config.UseHttpClientFactory()
     
-	//What if you had a protobuf consuming server?
+	//What if you had a protobuf consuming server?  Other serializers supported and an interface is provided!
 	//config.WithProtobufBody();
 	//config.UseProtobufSerlaizer();
 	//config.UseProtobufDeserlaizer();
@@ -115,14 +125,14 @@ var serviceProvider = new BrowserServiceProvider(services =>
 {
 	services.AddTestBlazorClients(config=>
 	{
-		config.UseBlazorSimpleJsonSerlaizer()
-            .UseBlazorSimpleJsonDeserlaizer()
+		config.UseJsonClientSerializer()
+            .UseJsonClientDeserializer()
             .UseExistingHttpClient();
 	});
 });
 ```
 
-Which is due to Blazor already injecting an HttpClient by default.
+Which is due to Blazor already injecting an HttpClient by default so we just need to tell the client config to not inject it's own.
 
 
 You should be able to inject your Clients now and use them!
