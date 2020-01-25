@@ -35,6 +35,8 @@ You may also control the generator's output by using the following properties
 	<ErrorOnUnhandledCallback>true</ErrorOnUnhandledCallback>
     <MultipleFiles>false</MultipleFiles>
     <GenerateStaticRoutes>true</GenerateStaticRoutes>
+	<GenerateClientRepository>true</GenerateClientRepository>
+	<GenerateLazyClientRepository>true</GenerateLazyClientRepository>
     <RoutesNamespace>Routes</RoutesNamespace>
     <ClientNamespace>TestWebApp.Clients</ClientNamespace>
     <HubNamespace>TestWebApp.Hubs</HubNamespace>
